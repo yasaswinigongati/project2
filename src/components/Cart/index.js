@@ -41,21 +41,25 @@ const Cart = () => (
               </div>
               <ul className="cart-items-list">
                 {cartList.map(item => {
-                  const dishId = item.dishId || item.id
-                  const unitPrice = item.dishPrice || item.price || 0
-                  const totalDishPrice = (unitPrice * item.quantity).toFixed(2)
+                  const {
+                    dishId,
+                    dishName,
+                    dishImage,
+                    dishPrice,
+                    dishCurrency = 'SAR',
+                    quantity,
+                  } = item
+                  const totalDishPrice = Number(dishPrice || 0) * quantity
 
                   return (
                     <li key={dishId} className="cart-item-card">
                       <img
-                        src={item.dishImage || item.image}
-                        alt={item.dishName || item.name}
+                        src={dishImage}
+                        alt={dishName}
                         className="cart-item-image"
                       />
                       <div className="cart-item-details">
-                        <p className="cart-item-name">
-                          {item.dishName || item.name}
-                        </p>
+                        <p className="cart-item-name">{dishName}</p>
                         <div className="quantity-controls">
                           <button
                             type="button"
@@ -64,9 +68,7 @@ const Cart = () => (
                           >
                             -
                           </button>
-                          <span className="cart-item-quantity">
-                            {item.quantity}
-                          </span>
+                          <p className="cart-item-quantity">{quantity}</p>
                           <button
                             type="button"
                             className="qty-btn"
@@ -75,7 +77,9 @@ const Cart = () => (
                             +
                           </button>
                         </div>
-                        <p className="cart-item-price">Rs {totalDishPrice}</p>
+                        <p className="cart-item-price">
+                          {dishCurrency} {totalDishPrice}
+                        </p>
                         <button
                           type="button"
                           className="remove-item-button"

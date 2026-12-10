@@ -1,71 +1,111 @@
+import {Component} from 'react'
+import CartContext from '../../context/CartContext'
 import './index.css'
 
-const DishItem = ({dishDetails, quantity, onIncrement, onDecrement}) => {
-  const {
-    dishId,
-    dishName,
-    dishPrice,
-    dishImage,
-    dishCurrency,
-    dishCalories,
-    dishDescription,
-    dishAvailability,
-    dishType,
-    addonCat,
-  } = dishDetails
+class DishItem extends Component {
+  state = {
+    quantity: 0,
+  }
 
-  return (
-    <li className="dish-card">
-      <div className="dish-info-section">
-        <div className={`dish-type-box ${dishType === 2 ? 'veg' : 'non-veg'}`}>
-          <span
-            className={`dish-type-dot ${
-              dishType === 2 ? 'veg-dot' : 'non-veg-dot'
-            }`}
-          />
-        </div>
+  onIncrement = () => {
+    this.setState(prevState => ({quantity: prevState.quantity + 1}))
+  }
 
-        <div className="dish-details">
-          <h1 className="dish-name">{dishName}</h1>
-          <p className="dish-price">
-            {dishCurrency} {dishPrice}
-          </p>
-          <p className="dish-description">{dishDescription}</p>
+  onDecrement = () => {
+    this.setState(prevState => ({
+      quantity: prevState.quantity > 0 ? prevState.quantity - 1 : 0,
+    }))
+  }
 
-          {dishAvailability ? (
-            <div className="quantity-controller">
-              <button
-                type="button"
-                className="control-btn"
-                onClick={() => onDecrement(dishId)}
-              >
-                -
-              </button>
-              <p className="quantity-count">{quantity}</p>
-              <button
-                type="button"
-                className="control-btn"
-                onClick={() => onIncrement(dishId)}
-              >
-                +
-              </button>
-            </div>
-          ) : (
-            <p className="not-available-text">Not available</p>
-          )}
+  render() {
+    const {dishDetails} = this.props
+    const {quantity} = this.state
 
-          {addonCat && addonCat.length > 0 && (
-            <p className="customizations-text">Customizations available</p>
-          )}
-        </div>
-      </div>
+    const {
+      dishId,
+      dishName,
+      dishPrice,
+      dishCurrency,
+      dishDescription,
+      dishImage,
+      dishCalories,
+      dishAvailability,
+      addonCat,
+    } = dishDetails
 
-      <div className="dish-meta-section">
-        <p className="dish-calories">{dishCalories} calories</p>
-        <img src={dishImage} alt={dishName} className="dish-image" />
-      </div>
-    </li>
-  )
+    const hasAddons = Array.isArray(addonCat) && addonCat.length > 0
+
+    return (
+      <CartContext.Consumer>
+        {value => {
+          const {addCartItem} = value
+
+          const onClickAddToCart = () => {
+            addCartItem({
+              dishId,
+              dishName,
+              dishPrice,
+              dishCurrency,
+              dishImage,
+              quantity,
+            })
+          }
+
+          return (
+            <li className="dish-item-card">
+              <div className="dish-info">
+                <h1 className="dish-name">{dishName}</h1>
+                <p className="dish-price">
+                  {dishCurrency} {dishPrice}
+                </p>
+                <p className="dish-description">{dishDescription}</p>
+
+                {dishAvailability ? (
+                  <>
+                    <div className="dish-qty-controller">
+                      <button
+                        type="button"
+                        className="dish-qty-btn"
+                        onClick={this.onDecrement}
+                      >
+                        -
+                      </button>
+                      <p className="dish-qty-count">{quantity}</p>
+                      <button
+                        type="button"
+                        className="dish-qty-btn"
+                        onClick={this.onIncrement}
+                      >
+                        +
+                      </button>
+                    </div>
+                    {quantity > 0 && (
+                      <button
+                        type="button"
+                        className="add-to-cart-button"
+                        onClick={onClickAddToCart}
+                      >
+                        ADD TO CART
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <p className="not-available-text">Not available</p>
+                )}
+
+                {hasAddons && (
+                  <p className="customizations-text">Customizations available</p>
+                )}
+              </div>
+
+              <p className="dish-calories">{dishCalories} calories</p>
+              <img src={dishImage} alt={dishName} className="dish-image" />
+            </li>
+          )
+        }}
+      </CartContext.Consumer>
+    )
+  }
 }
 
 export default DishItem

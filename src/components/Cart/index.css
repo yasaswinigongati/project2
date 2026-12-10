@@ -1,121 +1,8 @@
-/* Header */
-.app-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 28px;
-  background-color: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.restaurant-brand-link {
-  text-decoration: none;
-}
-
-.restaurant-name {
-  margin: 0;
-  font-size: 22px;
-  color: #1e293b;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.cart-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-
-.cart-icon-button {
-  background: transparent;
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-.cart-count-badge {
-  background-color: #ff6347;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 999px;
-  margin-left: 4px;
-}
-
-.logout-button {
-  background-color: #1e293b;
-  color: #ffffff;
-  border: none;
-  border-radius: 6px;
-  padding: 8px 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* Login */
-.login-page-container {
+.cart-page-container {
   min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   background-color: #f8fafc;
 }
 
-.login-form-container {
-  width: 100%;
-  max-width: 380px;
-  background-color: #ffffff;
-  padding: 32px;
-  border-radius: 10px;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.input-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.input-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: #475569;
-}
-
-.user-input {
-  padding: 10px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-.login-button {
-  background-color: #2563eb;
-  color: #ffffff;
-  border: none;
-  border-radius: 6px;
-  padding: 10px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.error-message {
-  color: #dc2626;
-  font-size: 13px;
-  margin: 0;
-}
-
-/* Cart */
 .cart-content-container {
   max-width: 900px;
   margin: 24px auto;
@@ -129,6 +16,12 @@
   margin-bottom: 20px;
 }
 
+.cart-heading {
+  margin: 0;
+  font-size: 24px;
+  color: #0f172a;
+}
+
 .remove-all-button {
   background-color: transparent;
   color: #2563eb;
@@ -137,6 +30,10 @@
   padding: 8px 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.remove-all-button:hover {
+  background-color: #eff6ff;
 }
 
 .cart-items-list {
@@ -174,6 +71,14 @@
   gap: 12px;
 }
 
+.cart-item-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+  min-width: 140px;
+}
+
 .quantity-controls {
   display: flex;
   align-items: center;
@@ -188,6 +93,20 @@
   border-radius: 4px;
   cursor: pointer;
   font-weight: 700;
+  color: #0f172a;
+}
+
+.cart-item-quantity {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.cart-item-price {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 .remove-item-button {
@@ -198,6 +117,10 @@
   padding: 6px 12px;
   cursor: pointer;
   font-weight: 600;
+}
+
+.remove-item-button:hover {
+  background-color: #fecaca;
 }
 
 .empty-cart-container {
@@ -213,4 +136,10 @@
   max-width: 300px;
   width: 100%;
   margin-bottom: 16px;
+}
+
+.empty-cart-heading {
+  margin: 0;
+  font-size: 20px;
+  color: #334155;
 }

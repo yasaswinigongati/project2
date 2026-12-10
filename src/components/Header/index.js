@@ -4,8 +4,9 @@ import CartContext from '../../context/CartContext'
 import './index.css'
 
 const Header = props => {
+  const {restaurantName = 'UNI Resto Cafe', history} = props
+
   const onClickLogout = () => {
-    const {history} = props
     Cookies.remove('jwt_token')
     history.replace('/login')
   }
@@ -17,9 +18,10 @@ const Header = props => {
         return (
           <header className="app-header">
             <Link to="/" className="restaurant-brand-link">
-              <h1 className="restaurant-name">UNI Resto Cafe</h1>
+              <h1 className="restaurant-name">{restaurantName}</h1>
             </Link>
             <div className="header-actions">
+              <p className="my-orders-text">My Orders</p>
               <Link to="/cart" className="cart-link">
                 <button
                   type="button"

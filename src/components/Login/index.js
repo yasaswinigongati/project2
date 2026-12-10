@@ -60,7 +60,7 @@ class Login extends Component {
     return (
       <div className="login-page-container">
         <form className="login-form-container" onSubmit={this.submitForm}>
-          <h1 className="login-title">Restaurant App</h1>
+          <h1 className="login-title">UNI Resto Cafe</h1>
           <div className="input-group">
             <label className="input-label" htmlFor="username">
               USERNAME
