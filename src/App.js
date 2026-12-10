@@ -1,139 +1,90 @@
-import {useState, useEffect} from 'react'
-import Header from './components/Header'
-import DishItem from './components/DishItem'
+import {Component} from 'react'
+import {BrowserRouter, Switch, Route, Redirect} from 'react-router-dom'
+
+import CartContext from './context/CartContext'
+import ProtectedRoute from './components/ProtectedRoute'
+import Login from './components/Login'
+import Home from './components/Home'
+import Cart from './components/Cart'
 import './App.css'
 
-const dishesApiUrl =
-  'https://apis2.ccbp.in/restaurant-app/restaurant-menu-list-details'
+class App extends Component {
+  state = {
+    cartList: [],
+  }
 
-const App = () => {
-  const [isLoading, setIsLoading] = useState(true)
-  const [restaurantName, setRestaurantName] = useState('')
-  const [menuList, setMenuList] = useState([])
-  const [activeCategoryId, setActiveCategoryId] = useState('')
-  const [cartItems, setCartItems] = useState({})
+  removeAllCartItems = () => {
+    this.setState({cartList: []})
+  }
 
-  useEffect(() => {
-    const fetchRestaurantData = async () => {
-      try {
-        const response = await fetch(dishesApiUrl)
-        if (response.ok) {
-          const data = await response.json()
-          const restaurantData = data[0]
-          setRestaurantName(restaurantData.restaurant_name)
+  addCartItem = dish => {
+    const {cartList} = this.state
+    const existingDish = cartList.find(item => item.dishId === dish.dishId)
+    const addedQty = dish.quantity && dish.quantity > 0 ? dish.quantity : 1
 
-          const formattedMenuList = restaurantData.table_menu_list.map(
-            eachMenu => ({
-              menuCategory: eachMenu.menu_category,
-              menuCategoryId: eachMenu.menu_category_id,
-              categoryDishes: eachMenu.category_dishes.map(eachDish => ({
-                dishId: eachDish.dish_id,
-                dishName: eachDish.dish_name,
-                dishPrice: eachDish.dish_price,
-                dishImage: eachDish.dish_image,
-                dishCurrency: eachDish.dish_currency,
-                dishCalories: eachDish.dish_calories,
-                dishDescription: eachDish.dish_description,
-                dishAvailability: eachDish.dish_Availability,
-                dishType: eachDish.dish_Type,
-                addonCat: eachDish.addonCat,
-              })),
-            }),
-          )
-
-          setMenuList(formattedMenuList)
-          if (formattedMenuList.length > 0) {
-            setActiveCategoryId(formattedMenuList[0].menuCategoryId)
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching menu:', error)
-      } finally {
-        setIsLoading(false)
-      }
+    if (existingDish) {
+      const updatedList = cartList.map(item =>
+        item.dishId === dish.dishId
+          ? {...item, quantity: item.quantity + addedQty}
+          : item,
+      )
+      this.setState({cartList: updatedList})
+    } else {
+      this.setState({
+        cartList: [...cartList, {...dish, quantity: addedQty}],
+      })
     }
-
-    fetchRestaurantData()
-  }, [])
-
-  const onIncrementQuantity = dishId => {
-    setCartItems(prevCart => ({
-      ...prevCart,
-      [dishId]: (prevCart[dishId] || 0) + 1,
-    }))
   }
 
-  const onDecrementQuantity = dishId => {
-    setCartItems(prevCart => {
-      const currentQty = prevCart[dishId] || 0
-      if (currentQty <= 0) {
-        return prevCart
-      }
-      return {
-        ...prevCart,
-        [dishId]: currentQty - 1,
-      }
-    })
+  removeCartItem = dishId => {
+    const {cartList} = this.state
+    const filteredList = cartList.filter(item => item.dishId !== dishId)
+    this.setState({cartList: filteredList})
   }
 
-  const totalCartCount = Object.values(cartItems).reduce(
-    (acc, count) => acc + count,
-    0,
-  )
+  incrementCartItemQuantity = dishId => {
+    const {cartList} = this.state
+    const updatedList = cartList.map(item =>
+      item.dishId === dishId ? {...item, quantity: item.quantity + 1} : item,
+    )
+    this.setState({cartList: updatedList})
+  }
 
-  const activeCategory = menuList.find(
-    each => each.menuCategoryId === activeCategoryId,
-  )
+  decrementCartItemQuantity = dishId => {
+    const {cartList} = this.state
+    const updatedList = cartList
+      .map(item =>
+        item.dishId === dishId ? {...item, quantity: item.quantity - 1} : item,
+      )
+      .filter(item => item.quantity > 0)
+    this.setState({cartList: updatedList})
+  }
 
-  return (
-    <div className="app-container">
-      <Header restaurantName={restaurantName} cartCount={totalCartCount} />
+  render() {
+    const {cartList} = this.state
 
-      {isLoading ? (
-        <div className="loader-container">
-          <p>Loading...</p>
-        </div>
-      ) : (
-        <>
-          <nav className="tabs-container">
-            <ul className="tabs-list">
-              {menuList.map(eachCategory => {
-                const isActive =
-                  eachCategory.menuCategoryId === activeCategoryId
-                return (
-                  <li key={eachCategory.menuCategoryId} className="tab-item">
-                    <button
-                      type="button"
-                      className={`tab-button ${isActive ? 'active-tab' : ''}`}
-                      onClick={() =>
-                        setActiveCategoryId(eachCategory.menuCategoryId)
-                      }
-                    >
-                      {eachCategory.menuCategory}
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-
-          <main className="dishes-container">
-            <ul className="dishes-list">
-              {activeCategory?.categoryDishes.map(dish => (
-                <DishItem
-                  key={dish.dishId}
-                  dishDetails={dish}
-                  quantity={cartItems[dish.dishId] || 0}
-                  onIncrement={onIncrementQuantity}
-                  onDecrement={onDecrementQuantity}
-                />
-              ))}
-            </ul>
-          </main>
-        </>
-      )}
-    </div>
-  )
+    return (
+      <CartContext.Provider
+        value={{
+          cartList,
+          removeAllCartItems: this.removeAllCartItems,
+          addCartItem: this.addCartItem,
+          removeCartItem: this.removeCartItem,
+          incrementCartItemQuantity: this.incrementCartItemQuantity,
+          decrementCartItemQuantity: this.decrementCartItemQuantity,
+        }}
+      >
+        <BrowserRouter>
+          <Switch>
+            <Route exact path="/login" component={Login} />
+            <ProtectedRoute exact path="/" component={Home} />
+            <ProtectedRoute exact path="/cart" component={Cart} />
+            <Redirect to="/" />
+          </Switch>
+        </BrowserRouter>
+      </CartContext.Provider>
+    )
+  }
 }
 
 export default App
